@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動程式設計_ 12345</title>
+  <!-- 載入可愛的 Google Fonts: Mali -->
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+  <!-- 載入 Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    :root {
+      --bg-color: #fffbe6; /* 暖奶油黃 */
+      --text-color: #5c3d03; /* 深棕色，與黃色較搭 */
+      --btn-bg: #fef9c3;
+      --accent-color: #eab308; /* 金黃色 */
+    }
+
+    .dark-mode {
+      --bg-color: #1a1a1a;
+      --text-color: #ffffff;
+      --btn-bg: #333333;
+      --accent-color: #e74c3c;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Mali', 'Microsoft JhengHei', cursive; /* 使用 Mali 字體 */
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    /* 標題列 */
+    header {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .nav-btn {
+      position: absolute;
+      left: 0;
+      padding: 8px 15px;
+      text-decoration: none;
+      background-color: var(--accent-color);
+      color: #fff;
+      border-radius: 20px; /* 圓角感 */
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    /* 小工具按鈕區 */
+    .tools-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .tool-btn {
+      padding: 12px 20px;
+      cursor: pointer;
+      border: 1px solid var(--text-color);
+      background-color: var(--btn-bg);
+      color: var(--text-color);
+      border-radius: 8px;
+      transition: transform 0.1s;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn:hover {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    /* 時間顯示畫面 */
+    .time-display {
+      font-size: 5rem;
+      font-weight: 700;
+      margin: 20px 0;
+      text-shadow: 2px 2px 0px rgba(234, 179, 8, 0.2);
+    }
+
+    /* 輸入與資料顯示區 */
+    .info-section {
+      width: 100%;
+      max-width: 500px;
+      background: var(--btn-bg);
+      padding: 25px;
+      border-radius: 25px; /* 大圓角 */
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 2px solid #fde047;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+
+    .result-display {
+      margin-top: 20px;
+      border-top: 2px dashed var(--text-color);
+      padding-top: 20px;
+    }
+
+    .result-item {
+      margin: 10px 0;
+      font-size: 1.1rem;
+    }
+
+    /* 響應式微調 */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.2rem; }
+      .time-display { font-size: 2.5rem; }
+      .nav-btn { font-size: 0.8rem; padding: 5px 10px; }
+    }
+
+    /* 注音樣式 */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.5em;
+    }
+  </style>
+</head>
+<body :class="{ 'dark-mode': isDarkMode }">
+  <div id="app">
+    <header>
+      <a href="https://www.et.tku.edu.tw/" target="_blank" class="nav-btn">
+        <template v-if="!isBopomofo">淡江教科系</template>
+        <ruby v-else>淡<rt>ㄉㄢˋ</rt>江<rt>ㄐㄧㄤ</rt>教<rt>ㄐㄧㄠˋ</rt>科<rt>ㄎㄜ</rt>系<rt>ㄒㄧˋ</rt></ruby>
+      </a>
+      <h1>
+        <template v-if="!isBopomofo">互動程式設計_ 12345</template>
+        <ruby v-else>互<rt>ㄏㄨˋ</rt>動<rt>ㄉㄨㄥˋ</rt>程<rt>ㄔㄥˊ</rt>式<rt>ㄕˋ</rt>設<rt>ㄕㄜˋ</rt>計<rt>ㄐㄧˋ</rt>_ 12345</ruby>
+      </h1>
+    </header>
+
+    <div class="tools-container">
+      <button class="tool-btn" @click="toggleTimeMode">
+        {{ timeMode === 'current' ? '切換倒數計時' : '切換現在時間' }}
+      </button>
+      <button class="tool-btn" @click="isBopomofo = !isBopomofo">
+        {{ isBopomofo ? '隱藏注音符號' : '加上注音符號' }}
+      </button>
+      <button class="tool-btn" @click="isDarkMode = !isDarkMode">
+        {{ isDarkMode ? '換回黃色主題' : '切換深色模式' }}
+      </button>
+    </div>
+
+    <div class="time-display">
+      {{ displayTime }}
+    </div>
+
+    <div class="info-section">
+      <div class="input-group">
+        <label>考試時間 (分鐘)</label>
+        <input type="number" v-model="examMinutes" placeholder="例如: 60">
+      </div>
+      <div class="input-group">
+        <label>科目</label>
+        <input type="text" v-model="examSubject" placeholder="請輸入科目">
+      </div>
+      <div class="input-group">
+        <label>監考老師</label>
+        <input type="text" v-model="examTeacher" placeholder="請輸入老師姓名">
+      </div>
+
+      <div class="result-display">
+        <div class="result-item">
+          <strong>科目：</strong> {{ examSubject || '未設定' }}
+        </div>
+        <div class="result-item">
+          <strong>監考老師：</strong> {{ examTeacher || '未設定' }}
+        </div>
+        <div class="result-item">
+          <strong>設定時長：</strong> {{ examMinutes }} 分鐘
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, onMounted, computed } = Vue;
+
+    createApp({
+      setup() {
+        const isDarkMode = ref(false);
+        const isBopomofo = ref(false);
+        const timeMode = ref('current'); // 'current' or 'countdown'
+        const now = ref(new Date());
+        
+        // 監考資訊
+        const examMinutes = ref(60);
+        const examSubject = ref('');
+        const examTeacher = ref('');
+        
+        // 倒數計時邏輯 (以 60 分鐘為例)
+        const countdownSeconds = ref(60 * 60);
+        let timer = null;
+
+        const updateTime = () => {
+          now.value = new Date();
+          if (timeMode.value === 'countdown' && countdownSeconds.value > 0) {
+            countdownSeconds.value--;
+          }
+        };
+
+        const toggleTimeMode = () => {
+          if (timeMode.value === 'current') {
+            timeMode.value = 'countdown';
+            countdownSeconds.value = examMinutes.value * 60;
+          } else {
+            timeMode.value = 'current';
+          }
+        };
+
+        const displayTime = computed(() => {
+          if (timeMode.value === 'current') {
+            return now.value.toLocaleTimeString('zh-TW', { hour12: false });
+          } else {
+            const m = Math.floor(countdownSeconds.value / 60);
+            const s = countdownSeconds.value % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          }
+        });
+
+        onMounted(() => {
+          setInterval(updateTime, 1000);
+        });
+
+        return {
+          isDarkMode,
+          isBopomofo,
+          timeMode,
+          displayTime,
+          toggleTimeMode,
+          examMinutes,
+          examSubject,
+          examTeacher
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
